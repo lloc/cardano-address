@@ -1,0 +1,26 @@
+# Code Style & Testing
+/phpcs.xml
+/phpunit.xml
+
+# Environment & Configuration
+/.env*
+/auth.json
+
+# IDE & System Files
+.DS_Store
+/.idea/
+
+# Logs & Cache
+*.log
+/.phpunit.cache/
+/.phpunit.result.cache
+
+# Package Management
+/vendor/
+
+# Temporary Files & Directories
+/temp/
+
+composer.lock
+# PHPCS cache
+/.phpcs.cache
