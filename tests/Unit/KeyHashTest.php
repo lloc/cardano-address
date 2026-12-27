@@ -8,6 +8,7 @@ use lloc\CardanoAddress\Address;
 use lloc\CardanoAddress\Bech32;
 use lloc\CardanoAddress\KeyHash;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class KeyHashTest extends TestCase {
 
@@ -25,9 +26,21 @@ class KeyHashTest extends TestCase {
 		$this->assertSame( $address->stake?->hash, KeyHash::from_public_key( $key ) );
 	}
 
-	public function test_rejects_wrong_key_length(): void {
+	/**
+	 * @return array<string, array{int}>
+	 */
+	public static function wrong_key_length_provider(): array {
+		return array(
+			'empty'         => array( 0 ),
+			'one too short' => array( 31 ),
+			'one too long'  => array( 33 ),
+		);
+	}
+
+	#[DataProvider( 'wrong_key_length_provider' )]
+	public function test_rejects_wrong_key_length( int $length ): void {
 		$this->expectException( \InvalidArgumentException::class );
 
-		KeyHash::from_public_key( str_repeat( "\0", 31 ) );
+		KeyHash::from_public_key( str_repeat( "\0", $length ) );
 	}
 }

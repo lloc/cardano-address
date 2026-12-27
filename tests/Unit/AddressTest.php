@@ -145,19 +145,21 @@ class AddressTest extends TestCase {
 		$this->assertSame( AddressType::POINTER, $address->type );
 	}
 
-	public function test_from_bech32_rejects_hrp_for_other_network(): void {
-		$bytes  = Address::from_bech32( Cip19Vectors::TESTNET['type-06'] )->bytes;
-		$bech32 = Bech32::encode( 'addr', $bytes );
-
-		$this->assert_rejected(
-			static fn (): Address => Address::from_bech32( $bech32 ),
-			InvalidAddressReason::HRP_MISMATCH
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function hrp_mismatch_provider(): array {
+		return array(
+			'testnet address, mainnet hrp' => array( Cip19Vectors::TESTNET['type-06'], 'addr' ),
+			'mainnet address, testnet hrp' => array( Cip19Vectors::MAINNET['type-06'], 'addr_test' ),
+			'payment address, stake hrp'   => array( Cip19Vectors::MAINNET['type-06'], 'stake' ),
+			'reward address, payment hrp'  => array( Cip19Vectors::MAINNET['type-14'], 'addr' ),
 		);
 	}
 
-	public function test_from_bech32_rejects_stake_hrp_for_payment_address(): void {
-		$bytes  = Address::from_bech32( Cip19Vectors::MAINNET['type-06'] )->bytes;
-		$bech32 = Bech32::encode( 'stake', $bytes );
+	#[DataProvider( 'hrp_mismatch_provider' )]
+	public function test_from_bech32_rejects_hrp_mismatch( string $address, string $hrp ): void {
+		$bech32 = Bech32::encode( $hrp, Address::from_bech32( $address )->bytes );
 
 		$this->assert_rejected(
 			static fn (): Address => Address::from_bech32( $bech32 ),
