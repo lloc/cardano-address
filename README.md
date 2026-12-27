@@ -12,17 +12,6 @@ Cardano addresses (CIP-19, Bech32) in pure PHP, without dependencies.
 
 ## Installation
 
-The package is installed from GitHub for now. Add the repository to your
-`composer.json`:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/lloc/cardano-address" }
-    ]
-}
-```
-
 ```shell
 composer require lloc/cardano-address
 ```
