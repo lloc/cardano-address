@@ -49,6 +49,8 @@ class Bech32Test extends TestCase {
 			'invalid character'  => array( 'a1b2uel5l', InvalidAddressReason::BECH32_FORMAT ),
 			'flipped character'  => array( 'a12uel5m', InvalidAddressReason::BECH32_CHECKSUM ),
 			'bech32m checksum'   => array( 'a1lqfn3a', InvalidAddressReason::BECH32_CHECKSUM ),
+			'five padding bits'  => array( 'a1pv7wwwr', InvalidAddressReason::BECH32_FORMAT ),
+			'non-zero padding'   => array( 'a1qpamnt9j', InvalidAddressReason::BECH32_FORMAT ),
 			'too long'           => array( 'a1' . str_repeat( 'q', 127 ), InvalidAddressReason::TOO_LONG ),
 		);
 	}
@@ -64,67 +66,23 @@ class Bech32Test extends TestCase {
 	}
 
 	/**
-	 * @return array<string, array{list<int>}>
+	 * @return array<string, array{string}>
 	 */
-	public static function padding_provider(): array {
+	public static function invalid_hrp_provider(): array {
 		return array(
-			'five padding bits' => array( array( 1 ) ),
-			'non-zero padding'  => array( array( 0, 1 ) ),
+			'empty'            => array( '' ),
+			'uppercase'        => array( 'ADDR' ),
+			'trailing newline' => array( "addr\n" ),
 		);
 	}
 
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	#[DataProvider( 'padding_provider' )]
-	public function test_decode_rejects_bad_padding( array $values ): void {
-		$this->expectException( InvalidAddress::class );
-
-		Bech32::decode( self::with_checksum( 'a', $values ) );
-	}
-
-	/**
-	 * Builds a Bech32 string from raw 5-bit values with a valid checksum.
-	 *
-	 * @param string $hrp
-	 * @param int[]  $values
-	 * @phpstan-param list<int> $values
-	 */
-	private static function with_checksum( string $hrp, array $values ): string {
-		$charset   = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
-		$generator = array( 0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3 );
-		$expanded  = array();
-
-		foreach ( str_split( $hrp ) as $char ) {
-			$expanded[] = ord( $char ) >> 5;
+	#[DataProvider( 'invalid_hrp_provider' )]
+	public function test_encode_rejects_hrp( string $hrp ): void {
+		try {
+			Bech32::encode( $hrp, 'data' );
+			$this->fail( 'Expected InvalidAddress.' );
+		} catch ( InvalidAddress $exception ) {
+			$this->assertSame( InvalidAddressReason::BECH32_FORMAT, $exception->reason );
 		}
-
-		$expanded[] = 0;
-
-		foreach ( str_split( $hrp ) as $char ) {
-			$expanded[] = ord( $char ) & 31;
-		}
-
-		$checksum = 1;
-
-		foreach ( array( ...$expanded, ...$values, 0, 0, 0, 0, 0, 0 ) as $value ) {
-			$top      = $checksum >> 25;
-			$checksum = ( ( $checksum & 0x1ffffff ) << 5 ) ^ $value;
-
-			foreach ( $generator as $bit => $item ) {
-				$checksum ^= ( ( $top >> $bit ) & 1 ) === 1 ? $item : 0;
-			}
-		}
-
-		$checksum ^= 1;
-
-		for ( $i = 0; $i < 6; $i++ ) {
-			$values[] = ( $checksum >> ( 5 * ( 5 - $i ) ) ) & 31;
-		}
-
-		$chars = array_map( static fn ( int $value ): string => $charset[ $value ], $values );
-
-		return $hrp . '1' . implode( '', $chars );
 	}
 }

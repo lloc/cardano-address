@@ -18,7 +18,6 @@ final readonly class Address {
 	private const HEADER_REWARD_KEY    = 0xe0;
 	private const HEADER_REWARD_SCRIPT = 0xf0;
 	private const SHORT_LENGTH         = 29;
-	private const MAX_POINTER_LENGTH   = 30;
 	private const BASE_LENGTH          = 57;
 
 	private function __construct(
@@ -125,7 +124,8 @@ final readonly class Address {
 	private static function pointer( int $kind, int $network, string $bytes ): self {
 		$pointer = substr( $bytes, self::SHORT_LENGTH );
 
-		if ( strlen( $bytes ) <= self::SHORT_LENGTH || ! self::is_pointer( $pointer ) ) {
+		// Three numbers, seven bits per byte, high bit = more bytes; ten bytes hold 64 bits.
+		if ( 1 !== preg_match( '/^(?:[\x80-\xff]{0,9}[\x00-\x7f]){3}$/D', $pointer ) ) {
 			throw new InvalidAddress( InvalidAddressReason::INVALID_POINTER );
 		}
 
@@ -172,29 +172,5 @@ final readonly class Address {
 		if ( strlen( $bytes ) !== $length ) {
 			throw new InvalidAddress( InvalidAddressReason::INVALID_LENGTH );
 		}
-	}
-
-	/**
-	 * A pointer is three variable-length natural numbers (slot, transaction
-	 * index, certificate index), seven bits per byte, high bit = more bytes.
-	 * At most 30 bytes: ten bytes per number hold 64 bits, so a padded pointer
-	 * cannot make the address arbitrarily long.
-	 *
-	 * @param string $pointer Bytes after the payment credential.
-	 */
-	private static function is_pointer( string $pointer ): bool {
-		if ( strlen( $pointer ) > self::MAX_POINTER_LENGTH ) {
-			return false;
-		}
-
-		$numbers = 0;
-		$open    = false;
-
-		foreach ( str_split( $pointer ) as $char ) {
-			$open     = ( ord( $char ) & 0x80 ) !== 0;
-			$numbers += $open ? 0 : 1;
-		}
-
-		return 3 === $numbers && ! $open;
 	}
 }

@@ -76,7 +76,7 @@ final class Bech32 {
 	}
 
 	private static function assert_hrp( string $hrp ): void {
-		if ( '' === $hrp || 1 !== preg_match( '/^[\x21-\x7e]+$/', $hrp ) ) {
+		if ( '' === $hrp || 1 !== preg_match( '/^[\x21-\x40\x5b-\x7e]+$/D', $hrp ) ) {
 			throw new InvalidAddress( InvalidAddressReason::BECH32_FORMAT );
 		}
 	}

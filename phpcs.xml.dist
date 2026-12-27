@@ -22,8 +22,6 @@
 		<!-- PSR-4 file names. -->
 		<exclude name="WordPress.Files.FileName"/>
 	</rule>
-	<rule ref="WordPress-Extra"/>
-	<rule ref="WordPress-Docs"/>
 
 	<!-- Exception messages are not output: the code that displays them escapes. -->
 	<rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">

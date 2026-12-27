@@ -129,6 +129,7 @@ class AddressTest extends TestCase {
 			'pointer two numbers' => array( "\x41" . $hash . "\x01\x02", $pointer ),
 			'pointer open number' => array( "\x41" . $hash . "\x01\x02\x83", $pointer ),
 			'pointer too long'    => array( "\x41" . $hash . str_repeat( "\x80", 29 ) . "\x01\x02\x03", $pointer ),
+			'pointer long number' => array( "\x41" . $hash . str_repeat( "\x80", 10 ) . "\x01\x02\x03", $pointer ),
 		);
 	}
 
