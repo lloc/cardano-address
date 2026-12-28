@@ -1,6 +1,13 @@
 # Cardano Address
 
-Cardano addresses (CIP-19, Bech32) in pure PHP, without dependencies.
+Read and check Cardano wallet addresses in PHP. Tells you whether an address
+is valid and for which network, which keys it belongs to, and which stake
+address it has: the one value that stays the same for a whole wallet account.
+Pure PHP, no dependencies.
+
+Used by [Cardano Signature Verifier](https://github.com/lloc/cardano-signature-verifier)
+and [Cardano Wallet Login](https://github.com/lloc/cardano-wallet-login), a
+WordPress plugin.
 
 ## Table of Contents
 
